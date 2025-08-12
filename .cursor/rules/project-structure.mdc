@@ -1,0 +1,41 @@
+---
+alwaysApply: true
+---
+
+# Purpl Backend - Laravel Project Structure
+
+## Overview
+This is a Laravel PHP backend for the Purpl application, focused on app store review aggregation and management.
+
+## Key Architecture Components
+
+### Controllers ([app/Http/Controllers/](mdc:app/Http/Controllers/))
+- [ReviewController.php](mdc:app/Http/Controllers/ReviewController.php) - Handles review-related API endpoints
+- [TestController.php](mdc:app/Http/Controllers/TestController.php) - Test endpoints
+- Follow Laravel controller conventions with resourceful methods
+
+### Services ([app/Services/](mdc:app/Services/))
+- [ReviewService.php](mdc:app/Services/ReviewService.php) - Core review business logic
+- [AppStoreService.php](mdc:app/Services/AppStoreService.php) - Apple App Store integration
+- [PlayStoreService.php](mdc:app/Services/PlayStoreService.php) - Google Play Store integration
+- Services contain business logic and external API integrations
+
+### Models ([app/Models/](mdc:app/Models/))
+- [User.php](mdc:app/Models/User.php) - User model with Laravel conventions
+- Follow Eloquent ORM patterns and relationships
+
+### DTOs ([app/DTOs/](mdc:app/DTOs/))
+- [ReviewDTO.php](mdc:app/DTOs/ReviewDTO.php) - Data transfer objects for structured data
+- Use DTOs for API responses and data transformation
+
+### Configuration
+- [config/](mdc:config/) - Laravel configuration files
+- [routes/api.php](mdc:routes/api.php) - API routes definition
+- [composer.json](mdc:composer.json) - PHP dependencies
+
+## Development Standards
+- Follow PSR-12 coding standards
+- Use dependency injection in controllers
+- Implement service layer pattern for business logic
+- Use DTOs for structured data transfer
+- Follow Laravel naming conventions

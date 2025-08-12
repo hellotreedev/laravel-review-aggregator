@@ -1,0 +1,71 @@
+---
+globs: app/Http/Controllers/*.php
+---
+
+# Laravel Controller Patterns
+
+## Controller Structure
+Controllers should follow the existing pattern established in [ReviewController.php](mdc:app/Http/Controllers/ReviewController.php):
+
+```php
+class ReviewController extends Controller
+{
+    public function __construct(
+        private ReviewService $reviewService
+    ) {}
+    
+    public function index(Request $request): JsonResponse
+    {
+        // Delegate to service layer
+        $reviews = $this->reviewService->getReviews($request->all());
+        return response()->json($reviews);
+    }
+}
+```
+
+## Key Principles
+
+### Dependency Injection
+- Inject services through constructor
+- Use private readonly properties for injected dependencies
+- Type-hint all dependencies
+
+### Thin Controllers
+- Controllers should only handle HTTP concerns
+- Delegate business logic to service layer
+- Keep methods focused on single responsibility
+
+### Standard Resource Methods
+- `index()` - List resources
+- `store(Request $request)` - Create new resource
+- `show($id)` - Show single resource
+- `update(Request $request, $id)` - Update resource
+- `destroy($id)` - Delete resource
+
+### Response Handling
+- Always return JsonResponse for API endpoints
+- Use appropriate HTTP status codes
+- Handle exceptions gracefully
+- Return consistent response formats
+
+### Validation
+- Use form request classes for complex validation
+- Validate input before passing to services
+- Return validation errors with 422 status code
+
+## Example Method Structure
+```php
+public function store(CreateReviewRequest $request): JsonResponse
+{
+    try {
+        $reviewData = $request->validated();
+        $review = $this->reviewService->createReview($reviewData);
+        return response()->json($review, 201);
+    } catch (ValidationException $e) {
+        return response()->json(['errors' => $e->errors()], 422);
+    } catch (Exception $e) {
+        Log::error('Review creation failed', ['error' => $e->getMessage()]);
+        return response()->json(['error' => 'Internal server error'], 500);
+         }
+ }
+ ```

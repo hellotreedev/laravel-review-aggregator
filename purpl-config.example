@@ -1,0 +1,21 @@
+# Purpl App Store Review Configuration
+# Add these variables to your .env file
+
+# Google Play Store app package name for Purpl
+PURPL_PLAY_STORE_ID=com.purplme.purpl
+
+# Apple App Store app ID for Purpl (numeric ID from iTunes)
+# To find this ID, you can:
+# 1. Search for your app on https://itunes.apple.com
+# 2. Look at the URL: https://apps.apple.com/us/app/app-name/id[THIS_NUMBER]
+# 3. Or use the API endpoint: POST /api/reviews/find-app-store-id with bundle_id
+PURPL_APP_STORE_ID=
+
+# App Store country code (default: us)
+# Use 2-letter country codes: us, ca, gb, au, etc.
+PURPL_APP_STORE_COUNTRY=us
+
+# Example usage:
+# PURPL_PLAY_STORE_ID=com.yourcompany.purpl
+# PURPL_APP_STORE_ID=1234567890
+# PURPL_APP_STORE_COUNTRY=us 

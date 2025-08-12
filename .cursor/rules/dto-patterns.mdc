@@ -1,0 +1,111 @@
+---
+globs: app/DTOs/*.php
+---
+
+# Data Transfer Object (DTO) Patterns
+
+## DTO Purpose
+DTOs provide structured data transfer between layers, following the pattern in [ReviewDTO.php](mdc:app/DTOs/ReviewDTO.php).
+
+## Key Principles
+
+### Immutable Data Structures
+- Use readonly properties where possible
+- Initialize all data through constructor
+- No setters - data should be immutable after creation
+
+### Type Safety
+- Always type-hint properties
+- Use union types when necessary
+- Prefer specific types over mixed
+
+### Data Validation
+- Validate data at construction time
+- Throw exceptions for invalid data
+- Use Laravel's validation rules when appropriate
+
+## DTO Structure Pattern
+```php
+declare(strict_types=1);
+
+class ReviewDTO
+{
+    public function __construct(
+        public readonly string $id,
+        public readonly string $title,
+        public readonly string $content,
+        public readonly int $rating,
+        public readonly string $source, // 'app_store' | 'play_store'
+        public readonly string $authorName,
+        public readonly \DateTimeImmutable $createdAt,
+        public readonly ?string $version = null,
+    ) {
+        if ($rating < 1 || $rating > 5) {
+            throw new InvalidArgumentException('Rating must be between 1 and 5');
+        }
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'content' => $this->content,
+            'rating' => $this->rating,
+            'source' => $this->source,
+            'author_name' => $this->authorName,
+            'created_at' => $this->createdAt->format('Y-m-d H:i:s'),
+            'version' => $this->version,
+        ];
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            id: $data['id'],
+            title: $data['title'],
+            content: $data['content'],
+            rating: (int) $data['rating'],
+            source: $data['source'],
+            authorName: $data['author_name'],
+            createdAt: new \DateTimeImmutable($data['created_at']),
+            version: $data['version'] ?? null,
+        );
+    }
+}
+```
+
+## Collection DTOs
+For collections of DTOs:
+```php
+class ReviewCollectionDTO
+{
+    /**
+     * @param ReviewDTO[] $reviews
+     */
+    public function __construct(
+        public readonly array $reviews,
+        public readonly int $total,
+        public readonly int $currentPage = 1,
+        public readonly int $perPage = 20,
+    ) {}
+
+    public function toArray(): array
+    {
+        return [
+            'data' => array_map(fn(ReviewDTO $review) => $review->toArray(), $this->reviews),
+            'meta' => [
+                'total' => $this->total,
+                'current_page' => $this->currentPage,
+                'per_page' => $this->perPage,
+            ],
+        ];
+    }
+}
+```
+
+## Naming Conventions
+- DTOs should end with "DTO" suffix
+- Use descriptive names that reflect the data purpose
+- Properties should use camelCase
+- Array keys should use snake_case for API consistency

@@ -1,0 +1,46 @@
+---
+globs: *.php
+---
+
+# Laravel PHP Coding Standards
+
+## PSR-12 Compliance
+- Use 4 spaces for indentation, never tabs
+- Opening braces for classes and methods go on the next line
+- Use strict typing: `declare(strict_types=1);`
+- Always use full PHP opening tags `<?php`
+
+## Laravel Conventions
+- Use Eloquent relationships instead of raw SQL when possible
+- Use form request validation for complex validation rules
+- Use resource controllers with standard REST methods
+- Use dependency injection in constructors
+
+## Naming Conventions
+- Classes: PascalCase (e.g., `ReviewController`, `AppStoreService`)
+- Methods: camelCase (e.g., `getReviews`, `updateReview`)
+- Variables: camelCase (e.g., `$reviewData`, `$userId`)
+- Constants: SCREAMING_SNAKE_CASE (e.g., `MAX_REVIEWS_PER_PAGE`)
+
+## Error Handling
+- Use Laravel's exception handling
+- Return appropriate HTTP status codes
+- Use custom exceptions for business logic errors
+- Log errors appropriately with context
+
+## Security Best Practices
+- Always validate and sanitize input
+- Use Laravel's built-in CSRF protection
+- Use Eloquent ORM to prevent SQL injection
+- Implement proper authentication and authorization
+
+## Code Organization
+- Keep controllers thin - move business logic to services
+- Use DTOs for structured data transfer
+- Follow single responsibility principle
+- Use meaningful method and variable names
+
+## Documentation
+- Use PHPDoc comments for methods and classes
+- Document complex business logic
+- Include parameter and return type annotations

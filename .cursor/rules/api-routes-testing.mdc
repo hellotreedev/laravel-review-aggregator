@@ -1,0 +1,123 @@
+---
+description: API routes and testing patterns for the Purpl backend
+---
+
+# API Routes and Testing Patterns
+
+## API Route Structure
+Define routes in [routes/api.php](mdc:routes/api.php) following RESTful conventions:
+
+```php
+// Resource routes for reviews
+Route::prefix('reviews')->group(function () {
+    Route::get('/', [ReviewController::class, 'index']);
+    Route::post('/', [ReviewController::class, 'store']);
+    Route::get('/{id}', [ReviewController::class, 'show']);
+    Route::put('/{id}', [ReviewController::class, 'update']);
+    Route::delete('/{id}', [ReviewController::class, 'destroy']);
+});
+
+// App-specific review aggregation
+Route::get('/apps/{appId}/reviews', [ReviewController::class, 'getAppReviews']);
+Route::post('/apps/{appId}/reviews/sync', [ReviewController::class, 'syncReviews']);
+```
+
+## API Response Standards
+
+### Success Responses
+```php
+// Single resource
+return response()->json([
+    'data' => $reviewDTO->toArray()
+], 200);
+
+// Collection with pagination
+return response()->json([
+    'data' => $reviewCollectionDTO->toArray(),
+    'meta' => [
+        'current_page' => 1,
+        'total' => 100,
+        'per_page' => 20
+    ]
+], 200);
+```
+
+### Error Responses
+```php
+// Validation errors
+return response()->json([
+    'message' => 'Validation failed',
+    'errors' => [
+        'rating' => ['Rating must be between 1 and 5']
+    ]
+], 422);
+
+// Not found
+return response()->json([
+    'message' => 'Resource not found'
+], 404);
+
+// Server error
+return response()->json([
+    'message' => 'Internal server error'
+], 500);
+```
+
+## Testing Patterns
+
+### Feature Tests
+Test complete API workflows in [tests/Feature/](mdc:tests/Feature/):
+```php
+class ReviewApiTest extends TestCase
+{
+    public function test_can_create_review(): void
+    {
+        $reviewData = [
+            'title' => 'Great app',
+            'content' => 'Really enjoying this app',
+            'rating' => 5,
+            'source' => 'app_store'
+        ];
+
+        $response = $this->postJson('/api/reviews', $reviewData);
+
+        $response->assertStatus(201)
+                ->assertJsonStructure([
+                    'data' => [
+                        'id', 'title', 'content', 'rating', 'source'
+                    ]
+                ]);
+    }
+}
+```
+
+### Unit Tests
+Test service logic in [tests/Unit/](mdc:tests/Unit/):
+```php
+class ReviewServiceTest extends TestCase
+{
+    public function test_aggregates_reviews_from_multiple_sources(): void
+    {
+        $appStoreService = $this->createMock(AppStoreService::class);
+        $playStoreService = $this->createMock(PlayStoreService::class);
+        
+        $reviewService = new ReviewService($appStoreService, $playStoreService);
+        
+        // Test business logic without external dependencies
+    }
+}
+```
+
+## Rate Limiting and Throttling
+Configure appropriate rate limits for external API endpoints:
+```php
+Route::middleware(['throttle:60,1'])->group(function () {
+    Route::post('/apps/{appId}/reviews/sync', [ReviewController::class, 'syncReviews']);
+});
+```
+
+## Documentation Standards
+- Document all API endpoints with proper HTTP methods
+- Include request/response examples
+- Document error codes and messages
+- Use OpenAPI/Swagger documentation when possible
